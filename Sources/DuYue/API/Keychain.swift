@@ -247,7 +247,7 @@ final class FontStore: ObservableObject {
         var id: String { fileName }
     }
 
-    static var fontsDirectory: URL {
+    nonisolated static var fontsDirectory: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let dir = docs.appendingPathComponent("Fonts", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -299,14 +299,14 @@ final class FontStore: ObservableObject {
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
     }
 
-    static func familyName(of url: URL) -> String? {
+    nonisolated static func familyName(of url: URL) -> String? {
         guard let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL)
                 as? [CTFontDescriptor], let first = descriptors.first else { return nil }
         return CTFontDescriptorCopyAttribute(first, kCTFontFamilyNameAttribute) as? String
     }
 
     /// Built-in choices: (display name, UIFont family name; "" = system)
-    static let builtinFonts: [(name: String, family: String)] = [
+    nonisolated static let builtinFonts: [(name: String, family: String)] = [
         ("系统默认", ""),
         ("苹方", "PingFang SC"),
         ("宋体-简", "Songti SC"),
@@ -314,7 +314,8 @@ final class FontStore: ObservableObject {
         ("圆体-简", "Yuanti SC")
     ]
 
-    static func uiFont(family: String, size: CGFloat, bold: Bool = false) -> UIFont {
+    /// UIFont creation is thread-safe; nonisolated so Paginator can call it sync.
+    nonisolated static func uiFont(family: String, size: CGFloat, bold: Bool = false) -> UIFont {
         if family.isEmpty {
             return bold ? .boldSystemFont(ofSize: size) : .systemFont(ofSize: size)
         }

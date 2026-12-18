@@ -23,7 +23,7 @@ struct LocalBook: Identifiable, Hashable, Codable {
 final class LocalBookStore: ObservableObject {
     @Published var books: [LocalBook] = []
 
-    static var rootDirectory: URL {
+    nonisolated static var rootDirectory: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let dir = docs.appendingPathComponent("LocalBooks", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

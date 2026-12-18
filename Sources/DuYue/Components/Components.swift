@@ -20,8 +20,8 @@ enum Theme {
 
 @MainActor
 final class ThemeStore: ObservableObject {
-    static let storageKey = "themeColorHex"
-    static let defaultHex = "0FA968"   // 读阅青绿
+    nonisolated static let storageKey = "themeColorHex"
+    nonisolated static let defaultHex = "0FA968"   // 读阅青绿
 
     @Published var themeColorHex: String {
         didSet { UserDefaults.standard.set(themeColorHex, forKey: Self.storageKey) }
@@ -38,14 +38,14 @@ final class ThemeStore: ObservableObject {
                        startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
-    struct Preset: Identifiable {
+    struct Preset: Identifiable, Sendable {
         let name: String
         let hex: String
         var id: String { hex }
         var color: Color { Color(hex: hex)! }
     }
 
-    static let presets: [Preset] = [
+    nonisolated static let presets: [Preset] = [
         Preset(name: "读阅青绿", hex: "0FA968"),
         Preset(name: "微信绿", hex: "07C160"),
         Preset(name: "天空蓝", hex: "007AFF"),
